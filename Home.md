@@ -10,15 +10,25 @@ In practice, it is possible to use approximations, as path lengths are usually l
 
 For an exact check, [...]
 
+## Encoding format
+
+The format is [described](https://kernel.org/pub/software/scm/git/docs/technical/pack-format.txt) as this ("offset encoding"):
+
+    n bytes with MSB set in all but the last one.
+    The offset is then the number constructed by
+    concatenating the lower 7 bit of each byte, and
+    for n >= 2 adding 2^7 + 2^14 + ... + 2^(7*(n-1))
+    to the result.
+
 ## Encoding ranges
 
 An encoded integer of `n` bytes can represent values in the range: `⟦(∑2⁷ᵏ, k=⟦0,n-1⟧)-1, (∑2⁷ᵏ,k=⟦0,n⟧)-2⟧`
 * For `n=1`, the lower bound can be represented on `0` bit, and the higher bound on `7` bits.
-* For `n>1`, the lower bound can be represented on `7(n-1)+1` bits, and the higher bound on `7n+1` bits.
+* For `n>1`, the lower bound can be represented on `7(n-1)+1 = 7n-6` bits, and the higher bound on `7n+1` bits.
 
 For a more precise evaluation, we can check the highest order set bit of the encoded integer, not counting the most significant bit of each encoded byte. However, we should note that it is independent from the encoded size in bytes. For example, both `0x40` and `0x 80 40` have the 7th bit as the most significant set one. Though `0x40` represents 64, and `0x 80 40` represents 192.
 
-The ranges for `n` bytes and `b` bits becomes:
+The ranges for `n` bytes and `b` bits become:
 * `∀n, b=0` (all bits clear): `(∑2⁷ᵏ, k=⟦0,n-1⟧)-1`
   * can be represented on `7(n-1)+1` bits
 * `∀n, b∈⟦1,7n⟧`: `⟦(∑2⁷ᵏ, k=⟦0,n-1⟧)+2ᵇ⁻¹-1, (∑2⁷ᵏ, k=⟦0,n-1⟧)+2ᵇ-2⟧`
