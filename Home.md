@@ -6,19 +6,20 @@ Welcome to the git-print-index wiki!
 
 In git-index v.4, entry path names are prefix-compressed. The length encoding allows for arbitrarily long values, so if the decoding doesn't use a library allowing for [arbitrary-precision arithmetic](https://en.wikipedia.org/wiki/List_of_arbitrary-precision_arithmetic_software), we need to check for overflows.
 
-In practice, it is possible to use approximations, as path lengths are usually limited anyway (PATH_MAX on POSIX systems).
+In practice, it is possible to use approximations, as path lengths are usually limited anyway (`PATH_MAX` on POSIX systems).
 
 For an exact check, [...]
 
 ## Encoding format
 
-The format is [described](https://kernel.org/pub/software/scm/git/docs/technical/pack-format.txt) as this ("offset encoding"):
+The format is [described](https://kernel.org/pub/software/scm/git/docs/technical/pack-format.txt) as this:
 
-    n bytes with MSB set in all but the last one.
-    The offset is then the number constructed by
-    concatenating the lower 7 bit of each byte, and
-    for n >= 2 adding 2^7 + 2^14 + ... + 2^(7*(n-1))
-    to the result.
+    offset encoding:
+         n bytes with MSB set in all but the last one.
+         The offset is then the number constructed by
+         concatenating the lower 7 bit of each byte, and
+         for n >= 2 adding 2^7 + 2^14 + ... + 2^(7*(n-1))
+         to the result.
 
 ## Encoding ranges
 
