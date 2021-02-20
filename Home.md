@@ -137,7 +137,7 @@ If the highest-order set bit corresponds to the highest-order bit the resulting 
 
 ### Signed integers
 
-For signed integers, we can add ∑2⁷ⁿ. If the result is negative, the value overflowed.
+For signed integers, we can add ∑2⁷ᵏ. If the result is negative, the value overflowed.
 
 Example in 32-bit:
 
@@ -150,7 +150,7 @@ Example in 32-bit:
 
 ### Unsigned integer
 
-For unsigned integers, we can compare the value to a reference value *before* we add ∑2⁷ⁿ that could cause it to overflow.
+For unsigned integers, we can compare the value to a reference value *before* we add ∑2⁷ᵏ that could cause it to overflow.
 Alternatively, we could watch if the highest-order bit switches from 1 to 0.
 This is for C. Obviously, in assembly language, we could check for the carry flag.
 
