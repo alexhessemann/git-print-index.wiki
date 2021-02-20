@@ -84,7 +84,7 @@ The ranges for `n` bytes and `b` bits become:
 
 ## Checking against a specific value before full decoding
 
-It is possible to check an encoded integer against a specific reference value before completing the full decoding, by comparing the encoded value just after the removal of signalling to a partially encoded reference value, with the subtraction of `∑2⁷ᵏ` applied. This allow to compare smaller values that could otherwise have caused an overflow.
+It is possible to check an encoded integer against a specific reference value before completing the full decoding, by comparing the encoded value just after the removal of signalling bits to a partially encoded reference value, with the subtraction of `∑2⁷ᵏ` applied. This allows to compare smaller values that could otherwise cause an overflow.
 
 ### Example
 
@@ -132,7 +132,7 @@ If the highest-order set bit corresponds to the highest-order bit the resulting 
 
     11111111 ... 11111111 11111111 encodes to
     1..1 1111111 ... 1111111 1111111 (group by 7 bits)
-    1..0 1111110 ... 1111110 1111111 (remove ∑2⁷ⁿ)
+    1..0 1111110 ... 1111110 1111111 (remove ∑2⁷ᵏ)
     10..1..0 11111110 ... 11111110 01111111
 
 ### Signed integers
@@ -143,7 +143,7 @@ Example in 32-bit:
 
     Input:            1000110 11111110 11111110 11111111 00000000 (5 bytes roughly encode between 29 and 36 bits)
     Concatenation:     000110  1111110  1111110  1111111  0000000 (31 bits used)
-    Add 2⁷ⁿ      :   +      1  0000001  0000001  0000001  0000000
+    Add ∑2⁷ᵏ     :   +      1  0000001  0000001  0000001  0000000
                      =   1000  0000000  0000000  0000000  0000000
     Group by 8 bits: 10000000 00000000 00000000 00000000
     Conclusion:      Value is negative, the value overflowed.
@@ -162,6 +162,6 @@ Example in 64-bit:
     [...]
     If we had added first:
                      0000000 1111110 1111110 1111110 1111110 1111110 1111110 1111110 1111111 0000000
-    Add 2⁷ⁿ      : +       1 0000001 0000001 0000001 0000001 0000001 0000001 0000001 0000001 0000000
+    Add ∑2⁷ᵏ     : +       1 0000001 0000001 0000001 0000001 0000001 0000001 0000001 0000001 0000000
                    =      10 0000000 0000000 0000000 0000000 0000000 0000000 0000000 0000000 0000000
     Group by 8 bits: CF=1, 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
