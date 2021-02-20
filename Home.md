@@ -21,13 +21,51 @@ The format is [described](https://kernel.org/pub/software/scm/git/docs/technical
          for n >= 2 adding 2^7 + 2^14 + ... + 2^(7*(n-1))
          to the result.
 
+### Encoding example
+
+    45953 = B3 81 h = 1011 0011 1000 0001 b
+
+Group by 7 bits for the presentation, and check against `∑2⁷ᵏ`:
+
+    (∑2⁷ᵏ, k=⟦1,2⟧) ≤ 10 1100111 0000001 b < (∑2⁷ᵏ, k=⟦1,3⟧)
+
+This means that the value will be encoded on 3 bytes. Let's remove `(∑2⁷ᵏ, k=⟦1,2⟧)`:
+
+      10 1100111 0000001 b
+    -  1 0000001 0000000 b
+    ----------------------
+      01 1100110 0000001 b
+
+At last, put each set of seven bits in a byte with the most significant bit set according to the described signalling:
+
+  **1**0000001 **1**1100110 **0**0000001 b = 81 E6 01 h
+
+### Decoding example
+
+    81 E6 01 h = 10000001 11100110 00000001 b
+
+Remove the signalling bits:
+
+    0000001 1100110 0000001 b
+
+Add `(∑2⁷ᵏ, k=⟦1,2⟧)`:
+
+      0000001 1100110 0000001 b
+    +       1 0000001 0000000 b
+    ---------------------------
+      0000010 1100111 0000001 b
+
+Group by 8 bits for the presentation:
+
+    00000 10110011 10000001 b = 0 B3 81 h = 45953
+
 ## Encoding ranges
 
 An encoded integer of `n` bytes can represent values in the range: `⟦(∑2⁷ᵏ, k=⟦0,n-1⟧)-1, (∑2⁷ᵏ,k=⟦0,n⟧)-2⟧`
 * For `n=1`, the lower bound can be represented on `0` bit, and the higher bound on `7` bits.
 * For `n>1`, the lower bound can be represented on `7(n-1)+1 = 7n-6` bits, and the higher bound on `7n+1` bits.
 
-For a more precise evaluation, we can check the highest order set bit of the encoded integer, not counting the most significant bit of each encoded byte. However, we should note that it is independent from the encoded size in bytes. For example, both `0x40` and `0x 80 40` have the 7th bit as the most significant set one. Though `0x40` represents 64, and `0x 80 40` represents 192.
+For a more precise evaluation, we can check the highest order set bit of the encoded integer, not counting the most significant bit of each encoded byte. However, we should note that it is independent from the encoded size in bytes. For example, `40 h` and `80 40 h` both have the 7th bit as the most significant set one. Though `40 h` represents 64, and `80 40 h` represents 192.
 
 The ranges for `n` bytes and `b` bits become:
 * `∀n, b=0` (all bits clear): `(∑2⁷ᵏ, k=⟦0,n-1⟧)-1`
@@ -43,6 +81,33 @@ The ranges for `n` bytes and `b` bits become:
     * if `b=7(n-1)`, the lower bound can be represented on `7n-6` bits, and the higher bound on `7n-5` bits
     * if `b=7n-6`, the lower and higher bounds can be represented on `b+1` bits
     * if `b∈⟦7n-5,7n⟧`, the lower bound can be represented on `b` bits, and the higher bound on `b+1` bits
+
+## Checking against a specific value before full decoding
+
+It is possible to check an encoded integer against a specific reference value before completing the full decoding, by comparing the encoded value just after the removal of signalling to a partially encoded reference value, with the subtraction of `∑2⁷ᵏ` applied. This allow to compare smaller values that could otherwise have caused an overflow.
+
+### Example
+
+Say we want to compare an incoming value to 66666. Applying the first steps of encoding, we get:
+
+    66666 = 1 04 6A h = 1 0000 1000 0110 1010 b = 100 0010000 1101010 b
+
+      100 0010000 1101010 b
+    -   1 0000001 0000000 b
+    -----------------------
+      011 0001111 1101010 b
+
+    0 1100 0111 1110 1010 b = C7 EA h
+
+`C7 EA h` is the value we will compare the input against. Not that we removed `(∑2⁷ᵏ, k=⟦1,2⟧)`, which means the encoded value length will be 3 bytes: shorter encoded values will be smaller than 66666, and longer encoded values will be bigger.
+
+Say we receive `82 FF F8 h = 1000 0010 1111 1111 1111 1000 b`. Removing the signaling bits, we get:
+
+    0000010 1111111 1111000 b = 00000 10111111 11111000 b = BF F8 h
+
+`BF F8 h < C7 EA h`, therefore the encoded value is less than 66666.
+
+You will note that neither of the compared values would have fit in a 16-bit integer.
 
 ## Overflow detection method
 
