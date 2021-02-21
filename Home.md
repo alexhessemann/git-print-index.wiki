@@ -99,7 +99,7 @@ Say we want to compare an incoming value to 66666. Applying the first steps of e
 
     0 1100 0111 1110 1010 b = C7 EA h
 
-`C7 EA h` is the value we will compare the input against. Not that we removed `(∑2⁷ᵏ, k=⟦1,2⟧)`, which means the encoded value length will be 3 bytes: shorter encoded values will be smaller than 66666, and longer encoded values will be bigger.
+`C7 EA h` is the value we will compare the input against. Note that we removed `(∑2⁷ᵏ, k=⟦1,2⟧)`, which means the encoded value length will be 3 bytes: shorter encoded values will be smaller than 66666, and longer encoded values will be bigger.
 
 Say we receive `82 FF F8 h = 1000 0010 1111 1111 1111 1000 b`. Removing the signaling bits, we get:
 
