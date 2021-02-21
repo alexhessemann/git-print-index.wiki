@@ -107,7 +107,7 @@ Say we receive `82 FF F8 h = 1000 0010 1111 1111 1111 1000 b`. Removing the sign
 
 `BF F8 h < C7 EA h`, therefore the encoded value is less than 66666.
 
-You will note that neither of the compared values would have fit in a 16-bit integer (as `82 FF F8 h` encodes `65656 =  1 00 78 h`).
+You will note that neither of the compared values would have fitted in a 16-bit integer (as `82 FF F8 h` encodes `65656 =  1 00 78 h`).
 
 ## Overflow detection method
 
