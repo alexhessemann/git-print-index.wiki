@@ -2,13 +2,13 @@ Welcome to the git-print-index wiki!
 
 [This is currently a draft]
 
-# Detecting encoded offset overflows
+# Detecting encoded offsets overflows
 
-In git-index v.4, entry path names are prefix-compressed. The length encoding allows for arbitrarily long values, so if the decoding doesn't use a library allowing for [arbitrary-precision arithmetic](https://en.wikipedia.org/wiki/List_of_arbitrary-precision_arithmetic_software), we need to check for overflows.
+In git-index v.4, entry path names are prefix-compressed. The length encoding allows for arbitrarily long values, so if the decoding doesn't use a library allowing for [arbitrary-precision arithmetic](https://en.wikipedia.org/wiki/List_of_arbitrary-precision_arithmetic_software), it needs to check for overflows.
 
 In practice, it is possible to use approximations, as path lengths are usually limited anyway (`PATH_MAX` on POSIX systems).
 
-For an exact check, [...]
+This document presents different methods to detect overflows with different levels of precision, to accommodate different use cases requirements.
 
 ## Encoding format
 
@@ -111,29 +111,30 @@ You will note that neither of the compared values would have fitted in a 16-bit 
 
 ## Overflow detection method
 
-First, we know we have an overflow if the number of encoded bytes implies an overflowing value even for the smallest representable value for that number of bytes (of the form 80 ... 80 00 h). 
+### By the number of bytes
+
+We know we have an overflow if the number of encoded bytes implies an overflowing value even for the smallest representable value for that number of bytes (of the form `80 ... 80 00 h`). Let's say that we want to ensure that the decoded number fits in 15 bits, that is `n < 32768`:
+
+    C2 D4 F1 50 h: Overflow condition, as 4 bytes of input require at least 22 bits on output
+    D4 F1 50 h   : Undecided, as 3 bytes of input require between 15 and 22 bits on output
+    F1 50 h      : No overflow, as 2 bytes of input require at most 15 bits of output
+
+### By the number of bytes and highest order set bit
+
+When the number of encoded bytes allows encodings that either overflow of not, we first apply a mask to check that the higher bits that would cause an overflow aren't set. For `n` bytes and a highest order set bit `b` guaranteed to cause an overflow, the mask for an input whose signalling bits have been removed is `2⁷ⁿ - 2ᵇ`. 
+
+Using again the condition that `n < 32768`, we know we'll have a guaranteed overflow if `b ≥ 15`, so we have:
+
+    mask = 1111110 0000000 0000000 b
+
+To compare against raw input, we make space for the signalling bits: smask = **0**1111110 **0**0000000 **0**0000000 b = 7E 00 00 h
+
+    If input = D4 F1 50 h, input ∧ smask = 54 00 00 h, so the input is overflowing as the result is not 0.
+    If input = 81 F1 50 h, input ∧ smask = 00 00 00 h, so the input is at most overflowing by one bit.
+
+We could use a second mask to get an earlier decision for encoded values whose highest order set bit guarantees that the decoded value doesn't overflow.
 
 [...]
-
-When the number of encoded bytes allows encodings that either overflow of not, we first apply a mask to check that the higher bits that would cause an overflow aren't set.
-
-[...]
-
-If the highest-order set bit corresponds to the highest-order bit the resulting integer type, we apply a different method if the type is signed or unsigned
-
-[...]
-
-    11111111 11111111 ... 11111111 1111111 01111111 decodes to 
-        1111111 ... 1111111 1111111 1111111
-    +   0000001 ... 0000001 0000001 0000000
-    = 1 1111111 ... 1111111 1111110 1111111
-
-[...]
-
-    11111111 ... 11111111 11111111 encodes to
-    1..1 1111111 ... 1111111 1111111 (group by 7 bits)
-    1..0 1111110 ... 1111110 1111111 (remove ∑2⁷ᵏ)
-    10..1..0 11111110 ... 11111110 01111111
 
 ### Signed integers
 
