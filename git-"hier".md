@@ -1,11 +1,13 @@
 * branches/
 * config
 * description
+* [gitk.cache]
 * HEAD
 * hooks/
 * index
 * info/
   * exclude
+  * refs
 * logs/
   * HEAD
   * refs/
@@ -15,7 +17,10 @@
       * origin/
         * HEAD
 * objects/
+  * \<xx\>/
+    * \<hash\>
   * info/
+    * packs
   * pack/
     * pack-<hash>.idx
     * pack-<hash>.pack
