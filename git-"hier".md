@@ -1,0 +1,29 @@
+* branches/
+* config
+* description
+* HEAD
+* hooks/
+* index
+* info/
+  * exclude
+* logs/
+  * HEAD
+  * refs/
+    * heads/
+      * master
+    * remotes/
+      * origin/
+        * HEAD
+* objects/
+  * info/
+  * pack/
+    * pack-<hash>.idx
+    * pack-<hash>.pack
+* packed-refs
+* refs/
+  * heads/
+    * master
+  * remotes/
+    * origin/
+      * HEAD
+  * tags/
