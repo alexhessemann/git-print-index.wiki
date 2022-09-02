@@ -10,9 +10,11 @@ In practice, it is possible to use approximations, as path lengths are usually l
 
 This document presents different methods to detect overflows with different levels of precision, to accommodate different use cases requirements.
 
+[Git code](https://github.com/git/git/blob/7fb6aefd2aaffe66e614f7f7b83e5b7ab16d4806/varint.c#L4) checks overflow iteratively while processing each new byte.
+
 ## Encoding format
 
-The format is [described](https://kernel.org/pub/software/scm/git/docs/technical/pack-format.txt) as this:
+The format is a variant of [variable-length quantity](https://en.wikipedia.org/wiki/Variable-length_quantity), [described](https://mirrors.edge.kernel.org/pub/software/scm/git/docs/technical/pack-format.html) as this:
 
     offset encoding:
          n bytes with MSB set in all but the last one.
@@ -20,6 +22,10 @@ The format is [described](https://kernel.org/pub/software/scm/git/docs/technical
          concatenating the lower 7 bit of each byte, and
          for n >= 2 adding 2^7 + 2^14 + ... + 2^(7*(n-1))
          to the result.
+
+That is, for `n` 7-bit bytes `bₖ, k∈⟦0,n-1⟧`, the represented value `v` is:
+
+    v = (∑bₖ⋅2⁷ᵏ, k=⟦0,n-1⟧) + (∑2⁷⁽ᵏ⁺¹⁾, k=⟦0,n-2⟧)
 
 ### Encoding example
 
