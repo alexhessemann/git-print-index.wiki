@@ -4,7 +4,7 @@
 * [gitk.cache]
 * HEAD: text file
 * hooks/: contains shell and perl scripts
-* index: binary file, decoded by git-print-index
+* index: [git index file](https://git-scm.com/docs/index-format)
 * info/
   * exclude: text file
   * refs
@@ -22,8 +22,8 @@
   * info/
     * packs
   * pack/
-    * pack-\<hash\>.idx: binary file
-    * pack-\<hash\>.pack: binary file
+    * pack-\<hash\>.idx: [git pack-idx file](https://git-scm.com/docs/pack-format)
+    * pack-\<hash\>.pack: [git pack file](https://git-scm.com/docs/pack-format)
 * packed-refs: text file
 * refs/
   * heads/
