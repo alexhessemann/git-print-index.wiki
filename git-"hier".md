@@ -1,34 +1,34 @@
 * branches/
-* config
-* description
+* config: INI-like file
+* description: text file
 * [gitk.cache]
-* HEAD
-* hooks/
-* index
+* HEAD: text file
+* hooks/: contains shell and perl scripts
+* index: binary file, decoded by git-print-index
 * info/
-  * exclude
+  * exclude: text file
   * refs
 * logs/
-  * HEAD
+  * HEAD: text file
   * refs/
     * heads/
-      * master
+      * master: text file
     * remotes/
       * origin/
-        * HEAD
+        * HEAD: text file
 * objects/
   * \<xx\>/
     * \<hash\>
   * info/
     * packs
   * pack/
-    * pack-<hash>.idx
-    * pack-<hash>.pack
-* packed-refs
+    * pack-<hash>.idx: binary file
+    * pack-<hash>.pack: binary file
+* packed-refs: text file
 * refs/
   * heads/
-    * master
+    * master: text file
   * remotes/
     * origin/
-      * HEAD
+      * HEAD: text file
   * tags/
