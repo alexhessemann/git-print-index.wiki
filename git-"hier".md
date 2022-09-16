@@ -22,8 +22,8 @@
   * info/
     * packs
   * pack/
-    * pack-<hash>.idx: binary file
-    * pack-<hash>.pack: binary file
+    * pack-\<hash\>.idx: binary file
+    * pack-\<hash\>.pack: binary file
 * packed-refs: text file
 * refs/
   * heads/
